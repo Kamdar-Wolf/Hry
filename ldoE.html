@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Kalkulátor Regenerace Bodů</title>
+    <style>
+        /* --- ZÁKLADNÍ NASTAVENÍ --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 10px; /* Menší padding pro mobily */
+            background-color: #f4f4f4;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+
+        /* --- HLAVIČKA S ČASEM --- */
+        #top-left-time {
+            /* Na mobilu bude jako normální blok nahoře */
+            position: relative;
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #fff;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* --- HLAVNÍ KONTEJNER --- */
+        .container {
+            display: flex;
+            flex-direction: column; /* Na mobilu defaultně pod sebou */
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1200px; /* Aby to na PC nebylo přes celý monitor */
+            margin: 0 auto;    /* Vycentrování na PC */
+        }
+
+        /* --- SLOUPCE --- */
+        .left-column, .right-column {
+            padding: 20px;
+            width: 100%;
+        }
+
+        .left-column {
+            background: #fff;
+            border-bottom: 1px solid #eee; /* Oddělovač na mobilu */
+        }
+
+        .right-column {
+            background-color: #fafafa;
+            /* Na mobilu necháme stránku rolovat přirozeně, žádný max-height */
+        }
+
+        /* --- STYLY PRO PC (Obrazovky širší než 768px) --- */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+                background-color: #f9f9f9;
+            }
+
+            #top-left-time {
+                /* Vrátíme fixní pozici do rohu */
+                position: fixed;
+                top: 10px;
+                left: 10px;
+                width: auto;
+                margin-bottom: 0;
+                z-index: 1000;
+            }
+
+            .container {
+                flex-direction: row; /* Vedle sebe */
+                margin-top: 60px;    /* Místo pro čas v rohu */
+                min-height: 500px;
+            }
+
+            .left-column {
+                flex: 1;
+                border-right: 1px solid #eee;
+                border-bottom: none;
+            }
+
+            .right-column {
+                flex: 1;
+                overflow-y: auto;
+                max-height: 85vh; /* Scrollování jen v pravém sloupci */
+            }
+        }
+
+        /* --- FORMULÁŘE A TLAČÍTKA --- */
+        h2, h3 { margin-top: 0; }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px; /* Větší pro prsty */
+            font-size: 16px; /* 16px zabrání zoomování na iPhonech */
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            border: 1px solid #c8e6c9;
+        }
+
+        .result-text {
+            font-size: 1.1em;
+            margin: 8px 0;
+            font-family: monospace;
+            word-wrap: break-word; /* Zalomí text, kdyby byl moc dlouhý */
+        }
+
+        .btn-save {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px; /* Větší text tlačítka */
+            font-weight: bold;
+            border-radius: 6px;
+            width: 100%;
+            touch-action: manipulation; /* Lepší reakce na dotyk */
+        }
+        
+        .btn-save:active { background-color: #1e7e34; }
+
+        /* --- HISTORIE --- */
+        .history-item {
+            background: white;
+            border: 1px solid #eee;
+            border-left: 5px solid #ccc;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            position: relative;
+            padding-right: 45px; /* Více místa pro tlačítko smazat */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .history-item.active { border-left-color: #007bff; }
+        .history-item.finished { background-color: #f0fff4; border-left-color: #28a745; }
+
+        .history-meta {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap; /* Aby se text zalomil na úzkém mobilu */
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .history-current-points {
+            font-weight: bold;
+            color: #007bff;
+            margin: 5px 0;
+        }
+
+        .history-timer {
+            margin-top: 8px;
+            font-weight: bold;
+            font-size: 1.3em;
+            color: #d9534f;
+            font-family: monospace;
+            text-align: right;
+        }
+        .history-item.finished .history-timer { color: #28a745; }
+
+        /* Tlačítko smazat - zvětšené pro dotyk */
+        .btn-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: transparent;
+            color: #aaa;
+            border: none;
+            width: 40px;  /* Větší dotyková plocha */
+            height: 40px;
+            font-size: 28px;
+            line-height: 40px;
+            text-align: center;
+            cursor: pointer;
+            padding: 0;
+        }
+        .btn-delete:active { color: #dc3545; }
+
+        .empty-msg { color: #aaa; font-style: italic; text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="top-left-time">Načítám čas...</div>
+
+    <div class="container">
+        <div class="left-column">
+            <h2>Kalkulace bodů</h2>
+            <div class="form-group">
+                <label for="inputNumber">Aktuální stav bodů (Max 200):</label>
+                <input type="number" id="inputNumber" placeholder="Např. 8" 
+                       oninput="calculatePreview()" 
+                       onchange="saveInputState()"
+                       onkeypress="handleEnter(event)">
+                <small style="color: #666; display:block; margin-top:5px;">Počítá se zaokrouhlením na 5 minut.</small>
+            </div>
+
+            <div class="result-box">
+                <div class="result-text" id="preview-countdown">Zbývá: --:--:--</div>
+                <div class="result-text" id="preview-completion">Doplněno v: --:--</div>
+            </div>
+
+            <button class="btn-save" onclick="saveToHistory()">Uložit do historie</button>
+        </div>
+
+        <div class="right-column">
+            <h3>Sledované odpočty</h3>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Konfigurace ---
+        const API_URL = 'https://api.api-ninjas.com/v1/timezone?city=Prague';
+        const API_KEY = 'LtgqRML2Lw6HjP59Hz30QWrqQqt21tqX5maumSGD';
+        
+        let globalCurrentDate = new Date();
+        let historyData = [];
+
+        // --- Start aplikace ---
+        window.onload = function() {
+            fetchTime();
+            loadStorage();
+            
+            // Interval každou vteřinu
+            setInterval(() => {
+                globalCurrentDate.setSeconds(globalCurrentDate.getSeconds() + 1);
+                updateClockDisplay();
+                calculatePreview();
+                refreshHistoryTimers();
+            }, 1000);
+            
+            setInterval(fetchTime, 60000);
+        };
+
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById('inputNumber').blur(); // Schová klávesnici na mobilu
+                saveToHistory();
+            }
+        }
+
+        async function fetchTime() {
+            try {
+                const response = await fetch(API_URL, { headers: { 'X-Api-Key': API_KEY } });
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                let apiTime = new Date(data.datetime);
+                if (!isNaN(apiTime.getTime())) globalCurrentDate = apiTime;
+            } catch (e) { }
+        }
+
+        function updateClockDisplay() {
+            document.getElementById('top-left-time').innerText = formatTime(globalCurrentDate);
+        }
+
+        // --- HLAVNÍ FUNKCE PRO ZAOKROUHLENÍ (00:33 -> 00:35) ---
+        function roundUpToFive(dateObj) {
+            let d = new Date(dateObj);
+            let minutes = d.getMinutes();
+            let remainder = minutes % 5;
+            
+            if (remainder !== 0 || d.getSeconds() > 0) {
+                let add = 5 - remainder;
+                d.setMinutes(minutes + add);
+            }
+            d.setSeconds(0);
+            d.setMilliseconds(0);
+            return d;
+        }
+
+        // --- Výpočty v levém sloupci (Náhled) ---
+        function calculatePreview() {
+            const inputVal = parseInt(document.getElementById('inputNumber').value);
+            const countdownEl = document.getElementById('preview-countdown');
+            const completionEl = document.getElementById('preview-completion');
+
+            if (isNaN(inputVal)) {
+                countdownEl.innerText = "Zbývá: --:--:--";
+                completionEl.innerText = "Doplněno v: --:--";
+                return;
+            }
+
+            const roundedNow = roundUpToFive(globalCurrentDate);
+            const needed = 200 - inputVal;
+            
+            if (needed <= 0) {
+                countdownEl.innerText = "Plný stav (200)";
+                completionEl.innerText = "Doplněno v: Nyní";
+                return;
+            }
+
+            const minutesNeeded = needed * 5;
+            const targetTime = new Date(roundedNow.getTime() + (minutesNeeded * 60000));
+            const diffSeconds = Math.floor((targetTime - globalCurrentDate) / 1000);
+
+            countdownEl.innerText = `Zbývá: ${formatDuration(Math.max(0, diffSeconds))}`;
+            completionEl.innerText = `Doplněno v: ${formatTimeHHMM(targetTime)}`;
+        }
+
+        // --- Ukládání a Historie ---
+        function saveToHistory() {
+            const inputVal = parseInt(document.getElementById('inputNumber').value);
+            
+            if (isNaN(inputVal) || inputVal >= 200) {
+                alert("Zadejte počet bodů menší než 200.");
+                return;
+            }
+
+            const roundedStart = roundUpToFive(globalCurrentDate);
+            const minutesNeeded = (200 - inputVal) * 5;
+            const targetTime = new Date(roundedStart.getTime() + (minutesNeeded * 60000));
+
+            const newItem = {
+                id: Date.now(),
+                startPoints: inputVal,
+                savedAtStr: formatTimeHHMM(globalCurrentDate),
+                roundedStartTs: roundedStart.getTime(),
+                targetTs: targetTime.getTime(),
+                targetStr: formatTimeHHMM(targetTime)
+            };
+
+            historyData.unshift(newItem);
+            saveStorage();
+            refreshHistoryTimers();
+        }
+
+        function deleteItem(id) {
+            historyData = historyData.filter(item => item.id !== id);
+            saveStorage();
+            refreshHistoryTimers();
+        }
+
+        // --- Vykreslování pravého sloupce ---
+        function refreshHistoryTimers() {
+            const container = document.getElementById('history-list');
+            
+            if (historyData.length === 0) {
+                container.innerHTML = "<p class='empty-msg'>Žádné záznamy.</p>";
+                return;
+            }
+
+            let html = "";
+            const currentRoundedTime = roundUpToFive(globalCurrentDate).getTime();
+
+            historyData.forEach(item => {
+                const nowMs = globalCurrentDate.getTime();
+                let diffSeconds = Math.floor((item.targetTs - nowMs) / 1000);
+                
+                let minutesPassed = (currentRoundedTime - item.roundedStartTs) / 60000;
+                let pointsGained = Math.floor(minutesPassed / 5);
+                let currentPoints = item.startPoints + pointsGained;
+                
+                if (currentPoints > 200) currentPoints = 200;
+                if (currentPoints < item.startPoints) currentPoints = item.startPoints;
+
+                let timerText = "";
+                let itemClass = "history-item active";
+
+                if (diffSeconds <= 0) {
+                    diffSeconds = 0;
+                    currentPoints = 200;
+                    timerText = "HOTOVO";
+                    itemClass = "history-item finished";
+                } else {
+                    timerText = "Zbývá: " + formatDuration(diffSeconds);
+                }
+
+                html += `
+                    <div class="${itemClass}">
+                        <button class="btn-delete" onclick="deleteItem(${item.id})">&times;</button>
+                        
+                        <div class="history-meta">
+                            <span>Start: <strong>${item.startPoints}</strong> b.</span>
+                            <span>Zapsáno v: ${item.savedAtStr}</span>
+                        </div>
+
+                        <div class="history-details">
+                            <div class="history-current-points">
+                                Teoretický stav: ${currentPoints} / 200
+                            </div>
+                            Cíl (200 bodů) v: <strong>${item.targetStr}</strong>
+                        </div>
+                        
+                        <div class="history-timer">${timerText}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- Local Storage ---
+        function saveStorage() {
+            localStorage.setItem('points_calc_history', JSON.stringify(historyData));
+            localStorage.setItem('points_calc_input', document.getElementById('inputNumber').value);
+        }
+
+        function loadStorage() {
+            const storedInput = localStorage.getItem('points_calc_input');
+            if (storedInput) document.getElementById('inputNumber').value = storedInput;
+
+            const storedHistory = localStorage.getItem('points_calc_history');
+            if (storedHistory) historyData = JSON.parse(storedHistory);
+        }
+
+        function saveInputState() {
+            localStorage.setItem('points_calc_input', document.getElementById('inputNumber').value);
+        }
+
+        // --- Formátování ---
+        function formatTime(date) {
+            return date.toTimeString().split(' ')[0];
+        }
+        function formatTimeHHMM(date) {
+            let h = date.getHours().toString().padStart(2, '0');
+            let m = date.getMinutes().toString().padStart(2, '0');
+            return `${h}:${m}`;
+        }
+        function formatDuration(sec) {
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
