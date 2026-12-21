@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: Kamdar Combat Monitor
+## Notes: Grafický přehled poškození, zdraví, schopností a historie bojů. /kcm
+## Author: Kamdar Wolf
+## Version: 1.1.0
+## SavedVariablesPerCharacter: KamdarCombatMonitorDB
+Combat.lua
+KamdarCombatMonitor.lua

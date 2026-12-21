@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: Kamdar Feral Advisor
+## Notes: Grafické doporučení schopností, energie, combo pointy a pevná tlačítka. /kfa
+## Author: Kamdar Wolf
+## Version: 1.0.0
+## SavedVariablesPerCharacter: KamdarFeralAdvisorDB
+Combat.lua
+KamdarFeralAdvisor.lua

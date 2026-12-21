@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Kamdar Feral Damage
+## Notes: Přehled Rip a Ferocious Bite bez rádce. Nastavení a nápověda: /kfd
+## Version: 1.4.0
+## SavedVariables: KamdarFeralDamageDB
+Combat.lua
+KamdarFeralDamage.lua
