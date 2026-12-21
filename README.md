@@ -47,7 +47,7 @@ Zobrazuje průhledný HUD s ikonami Rip a Ferocious Bite, očekávaným poškoze
 
 Samostatný grafický HUD s jednou velkou ikonou doporučeného spellu, zeleným zvýrazněním připravené schopnosti, červeným stavem ČEKEJ, ukazatelem energie a pěti combo pointy. Doporučení zohledňuje naučené spelly, energii, cooldown, dosah, buffy/debuffy, zbývající HP a skutečné vlastní DPS v daném boji. Není nutné mít Feral Damage.
 
-**Omezení 3.3.5a:** během boje nelze dynamicky měnit bezpečný cast button na základě DPS, HP, energie nebo combo pointů. Proto velká ikona nemůže sesílat doporučený spell. Volitelná samostatná řada obsahuje pevná tlačítka pro ručně zvolený spell (Claw, Mangle, Rake, Rip, Ferocious Bite, Savage Roar, Tiger's Fury, Shred). Zvýrazní se doporučené tlačítko; jednotlivé spelly se přiřadí pouze mimo boj. Můžeš také použít své běžné klávesy ve spell baru nebo vytvořit jednotlivá pevná makra přes `/kfa macros`. Shred je dostupný pro ruční použití, rádce nemůže spolehlivě ověřit pozici za cílem. Při ČEKEJ žádné kouzlo nesesílá automaticky; stav ale neblokuje ruční stisk jiných spellů. Ověření v LastHavens je nutné.
+**Omezení 3.3.5a:** během boje nelze dynamicky měnit bezpečný cast button na základě DPS, HP, energie nebo combo pointů. Proto velká ikona nemůže sesílat doporučený spell. Volitelná samostatná řada obsahuje pevná tlačítka pro ručně zvolený spell (Claw, Mangle, Rake, Rip, Ferocious Bite, Savage Roar, Tiger's Fury, Shred). Zvýrazní se doporučené tlačítko; jednotlivé spelly se přiřadí pouze mimo boj. Můžeš také použít své běžné klávesy ve spell baru nebo vytvořit jednotlivá pevná makra přes `/kfa macros`. Shred je dostupný pro ruční použití, rádce nemůže spolehlivě ověřit pozici za cílem. Při ČEKEJ žádné kouzlo nesesílá automaticky; stav ale neblokuje ruční stisk jiných spellů. Funkčnost posledního vydání na LastHavens potvrdil uživatel 22. 12. 2026.
 
 | Příkaz | Funkce |
 |---|---|
@@ -119,18 +119,13 @@ Pasivně eviduje výsledky, které skutečně ručně otevřeš v aukci: cenu za
 | `/kaa sale 10000 Copper Ore` | Záznam čistého výnosu v mědi (10000 = 1 zlato) a poznámky. |
 | `/kaa close` | Zavře okno addonu. |
 
-### Instalace, kompatibilita a starší verze
+### Instalace a kompatibilita
 
 - ZIP importuj přes LastHavens Addon Manager. Nikdy neinstaluj současně dvě verze stejného addonu; používají stejný název kořenové složky.
 - Čeština v rozhraní addonů; názvy herních schopností, rud a položek se řídí klientem (některé databázové názvy jsou anglické).
-- Build pro Interface 30300; ověřena syntaxe Lua, simulované standardní herní API, kompletní nápovědy v chatu a integrita ZIPů. Funkčnost přímo v LastHavens zatím **neověřena**.
+- Build pro Interface 30300; ověřena syntaxe Lua, simulované standardní herní API, kompletní nápovědy v chatu a integrita ZIPů. Funkčnost posledního vydání přímo na LastHavens **potvrdil uživatel 22. 12. 2026** (nejde o samostatný test každé jednotlivé funkce).
 - Poslední změna: Feral Damage a Feral Advisor oddělené, Combat Monitor v novém grafickém provedení. Feral Advisor má doporučení a pevná klikací tlačítka, ne dynamické automatické sesílání.
 
-| Addon | Starší verze pro návrat |
-|---|---|
-| Feral Damage | [1.3.1 – původní integrovaný rádce](KamdarFeralDamage-1.3.1.zip), [1.3.0](KamdarFeralDamage-1.3.0.zip), [1.2.2](KamdarFeralDamage-1.2.2.zip) |
-| Combat Monitor | [1.0.1](KamdarCombatMonitor-1.0.1.zip), [1.0.0](KamdarCombatMonitor-1.0.0.zip) |
-| Mining Intelligence | [1.0.0](KamdarMiningIntelligence-1.0.0.zip) |
-| Auction Advisor | [1.0.0](KamdarAuctionAdvisor-1.0.0.zip) |
+Starší instalační ZIPy byly po potvrzení funkčnosti odstraněny; předchozí verze zůstávají dohledatelné v historii Gitu. Zdrojové kódy a dokumentace dřívějších vydání jsou zachovány jako technické záznamy.
 
 [Technická dokumentace původních verzí](KamdarAddons/2026-12-21/README.md) · [Vydání s kompletními nápovědami](KamdarAddons/2026-12-21-help/) · [Grafické vydání a testy](KamdarAddons/2026-12-21-visual/)
