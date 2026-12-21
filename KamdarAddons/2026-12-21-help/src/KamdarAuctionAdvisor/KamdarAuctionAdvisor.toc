@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Kamdar Auction Advisor
+## Notes: České sledování cen aukce, ruda vs. slitky, historie a vlastní prodeje. /kaa
+## Author: Kamdar Wolf
+## Version: 1.0.1
+## SavedVariablesPerCharacter: KamdarAuctionAdvisorDB
+KamdarAuctionAdvisor.lua

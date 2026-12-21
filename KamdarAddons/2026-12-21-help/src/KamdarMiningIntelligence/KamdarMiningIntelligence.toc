@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Kamdar Mining Intelligence
+## Notes: Vlastní databáze skutečně těžených míst, mapa, trasa, aukční ceny. /kmi
+## Author: Kamdar Wolf
+## Version: 1.0.1
+## SavedVariablesPerCharacter: KamdarMiningIntelligenceDB
+KamdarMiningIntelligence.lua
